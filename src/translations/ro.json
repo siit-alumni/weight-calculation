@@ -35,7 +35,8 @@
         "clearButton": "Șterge căutarea",
         "selectUserIcon": "Selectează utilizator",
         "deleteUserIcon": "Șterge utilizator",
-        "updateUserIcon": "Modifică utilizator"
+        "updateUserIcon": "Modifică utilizator",
+        "noUserSelected": "Niciun utilizator selectat."
     },
     "comments": {
         "title": "Comentarii pentru",
@@ -509,7 +510,8 @@
         "itemsPerPage": "Articole pe pagină",
         "itemsFromTo": "Articole de la {{start}} la {{end}} din {{total}}",
         "all": "Toate",
-        "nrcrt": "Nr. crt."
+        "nrcrt": "Nr. crt.",
+        "noUserSelected": "Niciun utilizator selectat. Vă rugăm să selectați un utilizator pentru a adăuga alimente la favorite."
 
     }
 }

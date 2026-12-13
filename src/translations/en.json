@@ -35,7 +35,8 @@
         "clearButton": "Clear Search",
         "selectUserIcon": "Select user",
         "deleteUserIcon": "Delete user",
-        "updateUserIcon": "Modify user"
+        "updateUserIcon": "Modify user",
+        "noUserSelected": "No user selected."
     },
     "comments": {
         "title": "Comments for",
@@ -509,6 +510,7 @@
         "itemsPerPage": "Items per page",
         "itemsFromTo": "Items from {{start}} to {{end}} of {{total}}",
         "all": "All",
-        "nrcrt": "No."
+        "nrcrt": "No.",
+        "noUserSelected": "No user selected. Please select a user to add foods to favourites."
     }
 }

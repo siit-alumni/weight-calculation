@@ -44,11 +44,17 @@ export default function FoodTableContainer() {
         <div>
             <h2>{t("foodTable.title")}</h2>
             <p>{t("foodTable.description")}</p>
-            <p>{t("usersList.selectedUser", { name: selectedUser.name })}</p>
+            {selectedUser ? (
+                <p>{t("usersList.selectedUser", { name: selectedUser.name })}</p>
+            ) : (
+                <p>{t("usersList.noUserSelected")}</p>
+            )}
+
             <FoodTableSearch foodList={favouriteFoods} onSearchedFoodChange={setSearchedFood} />
             <FoodTableFiltering foodList={searchedFood} onFilteredFoodChange={setFilteredFood} />
             <FoodTableFavourites foodList={foodList} showFavourites={showFavourites} setShowFavourites={setShowFavourites} onFavouriteFoodChange={setFavouriteFoods} />
             <FoodTable foodList={filteredFood} onFilteredFoodChange={setFilteredFood} onFavoritesChange={handleFavoritesChange} showFavourites={showFavourites} />
         </div>
+        
     );
 }

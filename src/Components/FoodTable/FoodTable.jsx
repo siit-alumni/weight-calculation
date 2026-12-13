@@ -17,7 +17,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
     const [page, setPage] = useState(0);
     const [itemsPerPage, setItemsPerPage] = useState(10);
     const [sortComparator, setSortComparator] = useState(null);
-
+    const [showNoUserToast, setShowNoUserToast] = useState(false);
 
     const vectorList = Object.entries(foodList);
 
@@ -39,6 +39,13 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
     useEffect(() => {
         setPage(0);
     }, [showFavourites]);
+
+    useEffect(() => {
+        if (!showNoUserToast) return;
+
+        const timer = setTimeout(() => {setShowNoUserToast(false)}, 6000);
+        return () => clearTimeout(timer);
+    }, [showNoUserToast]);
 
     const handleUserSelection = () => {
         navigate('/selectUser');
@@ -267,6 +274,11 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
                                             className="btn btn-link p-0"
                                             style={{ color: isFavourite ? '#f4b400' : '#6c757d', lineHeight: 1 }}
                                             onClick={() => {
+
+                                                if (!selectedUser) {
+                                                    setShowNoUserToast(true);
+                                                    return;
+                                                }
                                                 const updatedFavorites = isFavourite
                                                     ? favoriteList.filter((fav) => fav !== foodName)
                                                     : [...favoriteList, foodName];
@@ -371,7 +383,17 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
             </div >
 
             <button onClick={handleUserSelection} className="btn btn-secondary col-md-4 mt-3">{t("report.userSelectionButton")}</button>
+            {showNoUserToast && (
+                <div className="toast show position-fixed top-0 end-0 m-3" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div className="toast-header bg-secondary text-white">
+                        <strong className="me-auto">{t("foodTable.title")}</strong>
+                        <button type="button" className="btn-close btn-close-white" onClick={() => setShowNoUserToast(false)} aria-label="Close"></button>
+                    </div>
+                    <div className="toast-body">
+                        {t("foodTable.noUserSelected")}
+                    </div>
+                </div >
+            )}
         </div >
-
     );
 }

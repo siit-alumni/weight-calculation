@@ -53,10 +53,10 @@ export default function FoodTableFiltering({ foodList, onFilteredFoodChange }) {
 
     };
 
-    // const handleSubGroupChange = (subgroup) => {
-    //     setSelectedSubGroup(subgroup);
+    const handleSubGroupChange = (subgroup) => {
+        setSelectedSubGroup(subgroup);
 
-    // }
+    }
 
     useEffect(() => {
         const filtered = Object.entries(foodList).filter(([, foodInfo]) =>
@@ -94,9 +94,6 @@ export default function FoodTableFiltering({ foodList, onFilteredFoodChange }) {
                 </div>
             </div>
             <div className="d-flex ms-4 gap-2">
-                {/* <div className="fw-bold">
-                    {t("foodDB.subgroup.title")}
-                </div> */}
 
                 <div className="d-flex flex-row gap-3">
                     <div className="btn-group dropdown">
@@ -112,7 +109,7 @@ export default function FoodTableFiltering({ foodList, onFilteredFoodChange }) {
                                     onClick={() => {
                                         setSelectedSubGroup(subgroup);
                                         subGroupFilterRef.current.open = false;
-                                        // handleSubGroupChange(subgroup);
+                                        handleSubGroupChange(subgroup);
                                     }}
                                 >
                                     {subgroup === "all" ? t("foodTable.all") : t(`foodDB.subgroup.${subgroup}`)}
