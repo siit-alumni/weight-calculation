@@ -92,11 +92,9 @@ export default function SelectUser() {
                     {showNewUser && (
                         <NewUser
                             show={showNewUser}
-                            onClose={() => {
-                                setShowNewUser(false);
-                                setUsers(getUsersFromLocalStorage());
-                            }}
-
+                            onClose={() => setShowNewUser(false)}
+                            setUsers={setUsers}
+                            setSelectedUser={setSelectedUser}
                         />
                     )}
 

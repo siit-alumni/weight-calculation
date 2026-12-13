@@ -1,53 +1,47 @@
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
-import { Form } from "../Form/Form";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { addNewUserToLocalStorage, getUsersFromLocalStorage, saveUserDataToLocalStorage, saveUsersToLocalStorage } from "../functions/functions";
+import { Form } from "../Form/Form";
+import {
+  addNewUserToLocalStorage,
+  getUsersFromLocalStorage,
+  saveUserDataToLocalStorage,
+} from "../functions/functions";
 import { settings } from "../Settings/settings";
+import "./NewUser.css";
 
-import './NewUser.css';
+export function NewUser({ show, onClose, setUsers, setSelectedUser }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({});
+  const emptyUser = settings.defaultUser;
 
+  const getDetails = (data) => setFormData(data);
 
-export function NewUser({ show,
-    onClose,
-    setUsers,
-    setSelectedUser }) {
-    const { t } = useTranslation();
-    const [formData, setFormData] = useState({});
-    const navigate = useNavigate();
-    const emptyUser = settings.defaultUser;
-    const length = Object.keys(getUsersFromLocalStorage().profiles).length;
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    if (!Object.keys(formData).length) return; // nimic completat
 
+    const profiles = getUsersFromLocalStorage().profiles;
+    const ids = Object.keys(profiles).map(Number);
+    const newId = ids.length ? Math.max(...ids) + 1 : 0;
 
-    function getDetails(data) {
-        setFormData(data);
-    }
+    const newUser = { ...formData, id: newId };
 
-    const handleFormSubmit = (e) => {
-        e.preventDefault();
-        formData.id = length;
+    addNewUserToLocalStorage(newUser);
+    saveUserDataToLocalStorage(newUser.id);
 
+    setUsers?.(getUsersFromLocalStorage());
+    setSelectedUser?.(newUser.id);
 
-        saveUserDataToLocalStorage(formData.id);
-        addNewUserToLocalStorage(formData);
+    onClose();
+    navigate("/selectUser", { state: { selectedUserId: newUser.id } });
+  };
 
-        setSelectedUser(formData.id);
-        onClose();
-
-        const updatedUsers = getUsersFromLocalStorage();
-
-        console.log(updatedUsers);
-        setUsers(updatedUsers);
-        setUsers(getUsersFromLocalStorage());
-
-        navigate("/usersList");
-
-    };
-
-    const handleSelectUser = () => {
-        navigate('/selectUser');
-
-    }
+  const handleSelectUser = () => {
+    onClose();
+    navigate("/selectUser");
+  };
     return (
         <>
             {show && (
