@@ -5,7 +5,6 @@ export default function FoodTableFiltering({ foodList, onFilteredFoodChange }) {
     const { t } = useTranslation();
     const [selectedSubGroup, setSelectedSubGroup] = useState("all");
     const [selectedCategories, setSelectedCategories] = useState(["all"]);
-    const subGroupFilterRef = useRef(null);
     const vectorList = Object.entries(foodList);
     const categoryOptions = [];
     const subgroupOptions = [];
@@ -30,9 +29,9 @@ export default function FoodTableFiltering({ foodList, onFilteredFoodChange }) {
         ));
     categoryOptions.unshift("all");
     subgroupOptions.unshift("all");
-    const displayedCategories = selectedCategories.includes("all")
-        ? categoryOptions.slice(1)
-        : selectedCategories;
+    // const displayedCategories = selectedCategories.includes("all")
+    //     ? categoryOptions.slice(1)
+    //     : selectedCategories;
 
     const toggleCategory = (category) => {
         setSelectedCategories((current) => {

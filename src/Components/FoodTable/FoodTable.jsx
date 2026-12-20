@@ -38,7 +38,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
 
     useEffect(() => {
         setPage(0);
-    }, [showFavourites]);
+    }, [showFavourites, foodList]);
 
     useEffect(() => {
         if (!showNoUserToast) return;
@@ -46,6 +46,8 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
         const timer = setTimeout(() => { setShowNoUserToast(false) }, 6000);
         return () => clearTimeout(timer);
     }, [showNoUserToast]);
+
+
 
     const handleUserSelection = () => {
         navigate('/selectUser');
