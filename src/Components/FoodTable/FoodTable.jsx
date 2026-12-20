@@ -177,7 +177,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
                                 {t("foodTable.nrcrt")}
                             </div>
                         </th>
-                        <th onClick={() => handleProductSort()}>
+                        <th className="cursor-pointer"  onClick={() => handleProductSort()}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodTable.product")}
                                 <a className="icon-link" title={t("foodTable.sort")} >
@@ -196,7 +196,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
                             </div>
 
                         </th>
-                        <th onClick={handleCaloriesSort}>
+                        <th className="cursor-pointer" onClick={handleCaloriesSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Calories 100g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -204,7 +204,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
                                 </a>
                             </div>
                         </th>
-                        <th onClick={handleProteinSort}>
+                        <th className="cursor-pointer" onClick={handleProteinSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Protein g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -212,7 +212,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
                                 </a>
                             </div>
                         </th>
-                        <th onClick={handleCarbsSort}>
+                        <th className="cursor-pointer" onClick={handleCarbsSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Carbs g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -220,7 +220,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
                                 </a>
                             </div>
                         </th>
-                        <th onClick={handleFatSort}>
+                        <th className="cursor-pointer" onClick={handleFatSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Fat g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -228,7 +228,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
                                 </a>
                             </div>
                         </th>
-                        <th onClick={handleFiberSort}>
+                        <th className="cursor-pointer"onClick={handleFiberSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Fiber g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
