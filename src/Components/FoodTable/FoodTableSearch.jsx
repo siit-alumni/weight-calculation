@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export default function FoodTableSearch({ foodList, onFilteredFoodChange }) {
+export default function FoodTableSearch({ foodList, onSearchedFoodChange }) {
     const [searchInput, setSearchInput] = useState('');
     const { t } = useTranslation();
 
@@ -11,8 +11,9 @@ export default function FoodTableSearch({ foodList, onFilteredFoodChange }) {
                 foodList[key]["Name"].toLowerCase().includes(searchInput.toLowerCase())
             )
         );
-        onFilteredFoodChange(filteredFood);
-    }, [searchInput]);
+
+        onSearchedFoodChange(filteredFood);
+    }, [searchInput, foodList]);
 
     const handleClearSearch = () => {
         setSearchInput('');

@@ -8,6 +8,7 @@ import foodData from '../../assets/foodDB.json';
 import FoodTable from "./FoodTable";
 import FoodTableSearch from "./FoodTableSearch";
 import FoodTableFavourites from "./FoodTableFavourites";
+import FoodTableFiltering from "./FoodTableFiltering";
 
 export default function FoodTableContainer() {
     const foodList = foodData;
@@ -16,7 +17,19 @@ export default function FoodTableContainer() {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [filteredFood, setFilteredFood] = useState(foodList);
+    const [searchedFood, setSearchedFood] = useState(foodList);
+    const [favouriteFoods, setFavouriteFoods] = useState(foodList);
     const [showFavourites, setShowFavourites] = useState(false);
+
+    const handleFavoritesChange = (updatedFavorites) => {
+        setFavouriteFoods(
+            showFavourites
+                ? Object.fromEntries(
+                    Object.entries(foodList).filter(([foodName]) => updatedFavorites.includes(foodName))
+                )
+                : foodList
+        );
+    };
 
     const handleUserSelection = () => {
         navigate('/selectUser');
@@ -26,14 +39,22 @@ export default function FoodTableContainer() {
         foodList[foodName]["Name"] = t(`foodDB.product.${foodName}`);
     }
     );
+
     return (
         <div>
             <h2>{t("foodTable.title")}</h2>
             <p>{t("foodTable.description")}</p>
-            <p>{t("usersList.selectedUser", { name: selectedUser.name })}</p>
-            <FoodTableSearch foodList={foodList} onFilteredFoodChange={setFilteredFood} />
-            <FoodTableFavourites showFavourites={showFavourites} setShowFavourites={setShowFavourites} />
-            <FoodTable foodList={filteredFood} onFilteredFoodChange={setFilteredFood} showFavourites={showFavourites} />
+            {selectedUser ? (
+                <p>{t("usersList.selectedUser", { name: selectedUser.name })}</p>
+            ) : (
+                <p>{t("usersList.noUserSelected")}</p>
+            )}
+
+            <FoodTableSearch foodList={favouriteFoods} onSearchedFoodChange={setSearchedFood} />
+            <FoodTableFiltering foodList={searchedFood} onFilteredFoodChange={setFilteredFood} />
+            <FoodTableFavourites foodList={foodList} showFavourites={showFavourites} setShowFavourites={setShowFavourites} onFavouriteFoodChange={setFavouriteFoods} />
+            <FoodTable foodList={filteredFood} onFilteredFoodChange={setFilteredFood} onFavoritesChange={handleFavoritesChange} showFavourites={showFavourites} />
         </div>
+        
     );
 }

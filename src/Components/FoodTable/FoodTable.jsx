@@ -1,66 +1,81 @@
 import { useNavigate } from "react-router-dom";
-import UserData from "../UserData/UserData";
-import { use, useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { UserContext } from "../../App";
-import { getUserDataFromLocalStorage, getUsersFromLocalStorage, saveUserDataToLocalStorage, sortUsersAlphabetically, getUserFromId, updateUserInLocalStorage } from "../functions/functions";
+import { getUserFromId, updateUserInLocalStorage } from "../functions/functions";
 import { useTranslation } from "react-i18next";
-import foodData from '../../assets/foodDB.json';
 import SortIcon from "./SortIcon";
 
-export default function FoodTable({ foodList, onFilteredFoodChange, showFavourites }) {
-    // const foodList = foodData;
-    const { t } = useTranslation();
+
+export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesChange, showFavourites }) {
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { userData, setUserData } = useContext(UserContext);
     const selectedUser = getUserFromId(userData);
     const userFavorites = Array.isArray(selectedUser?.favorites) ? selectedUser.favorites : [];
     const [favoriteList, setFavoriteList] = useState(userFavorites);
     const [sortDirection, setSortDirection] = useState({ product: null, subgroup: null, calories: null, protein: null, carbs: null, fat: null, fiber: null });
-    const sortDirectionRef = useRef(sortDirection);
+    const [page, setPage] = useState(0);
+    const [itemsPerPage, setItemsPerPage] = useState(10);
+    const [sortComparator, setSortComparator] = useState(null);
+    const [showNoUserToast, setShowNoUserToast] = useState(false);
+
+    const vectorList = Object.entries(foodList);
+
+    const displayList = [...vectorList];
+
+    if (sortComparator) {
+        displayList.sort(sortComparator);
+    }
+
+    const pages = [];
+    for (let i = 1; i <= Math.ceil(displayList.length / itemsPerPage); i++) {
+        pages.push(i);
+    }
 
     useEffect(() => {
         setFavoriteList(userFavorites);
     }, [userData, selectedUser?.id]);
+
     useEffect(() => {
-        sortDirectionRef.current = sortDirection;
-    }, [sortDirection]);
+        setPage(0);
+    }, [showFavourites, foodList]);
+
+    useEffect(() => {
+        if (!showNoUserToast) return;
+
+        const timer = setTimeout(() => { setShowNoUserToast(false) }, 6000);
+        return () => clearTimeout(timer);
+    }, [showNoUserToast]);
+
+
+
     const handleUserSelection = () => {
         navigate('/selectUser');
     };
-    // const handleShowFavouritesChange = (event) => {
-    //     setShowFavourites(event.target.checked);
-    // };
+
     const handleProductSort = () => {
-        const direction = sortDirectionRef.current.product === 'asc' ? 'desc' : 'asc';
-        sortDirectionRef.current = {
-            ...sortDirectionRef.current,
-            product: direction,
+        const direction = sortDirection.product === "asc" ? -1 : 1;
+
+        setSortDirection({
+            product: direction === 1 ? "asc" : "desc",
             subgroup: null,
             calories: null,
             protein: null,
             carbs: null,
             fat: null,
-            fiber: null
-        };
-        const sortedFoodList = Object.fromEntries(
-            Object.entries(foodList).sort(([keyA, foodA], [keyB, foodB]) =>
-                (direction === 'asc' ? 1 : -1) *
-                t(`foodDB.product.${keyA}`).localeCompare(t(`foodDB.product.${keyB}`))
-            )
+            fiber: null,
+        });
+
+        setSortComparator(() => ([nameA], [nameB]) =>
+            direction * t(`foodDB.product.${nameA}`)
+                .localeCompare(t(`foodDB.product.${nameB}`))
         );
-        setSortDirection(sortDirectionRef.current);
-        if (onFilteredFoodChange) {
-            onFilteredFoodChange(sortedFoodList);
-        }
     };
+
+
     const handleCaloriesSort = () => {
         const direction = sortDirection.calories === 'asc' ? 'desc' : 'asc';
-        const sortedFoodList = Object.fromEntries(
-            Object.entries(foodList).sort(([keyA, foodA], [keyB, foodB]) =>
-                (direction === 'asc' ? 1 : -1) *
-                (foodA["Calories 100g"] - foodB["Calories 100g"])
-            )
-        );
+
         setSortDirection({
             product: null,
             subgroup: null,
@@ -70,18 +85,17 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
             fat: null,
             fiber: null
         });
-        if (onFilteredFoodChange) {
-            onFilteredFoodChange(sortedFoodList);
-        }
+        setSortComparator(() => ([, foodA], [, foodB]) =>
+            direction === 'asc'
+                ? foodA["Calories 100g"] - foodB["Calories 100g"]
+                : foodB["Calories 100g"] - foodA["Calories 100g"]
+        );
     };
+
     const handleProteinSort = () => {
         const direction = sortDirection.protein === 'asc' ? 'desc' : 'asc';
-        const sortedFoodList = Object.fromEntries(
-            Object.entries(foodList).sort(([keyA, foodA], [keyB, foodB]) =>
-                (direction === 'asc' ? 1 : -1) *
-                foodA["Protein g"] - foodB["Protein g"]
-            ));
-                    setSortDirection({
+
+        setSortDirection({
             product: null,
             subgroup: null,
             calories: null,
@@ -90,10 +104,13 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
             fat: null,
             fiber: null
         });
-        if (onFilteredFoodChange) {
-            onFilteredFoodChange(sortedFoodList);
-        }
+        setSortComparator(() => ([, foodA], [, foodB]) =>
+            direction === 'asc'
+                ? foodA["Protein g"] - foodB["Protein g"]
+                : foodB["Protein g"] - foodA["Protein g"]
+        );
     };
+
     const handleCarbsSort = () => {
         const direction = sortDirection.carbs === 'asc' ? 'desc' : 'asc';
         setSortDirection({
@@ -105,16 +122,13 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
             fat: null,
             fiber: null
         });
-        const sortedFoodList = Object.fromEntries(
-            Object.entries(foodList).sort(([keyA, foodA], [keyB, foodB]) =>
-                (direction === 'asc' ? 1 : -1) *
-                foodA["Carbs g"] - foodB["Carbs g"]
-            )
+        setSortComparator(() => ([, foodA], [, foodB]) =>
+            direction === 'asc'
+                ? foodA["Carbs g"] - foodB["Carbs g"]
+                : foodB["Carbs g"] - foodA["Carbs g"]
         );
-        if (onFilteredFoodChange) {
-            onFilteredFoodChange(sortedFoodList);
-        }
     };
+
     const handleFatSort = () => {
         const direction = sortDirection.fat === 'asc' ? 'desc' : 'asc';
         setSortDirection({
@@ -126,18 +140,17 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
             fat: direction,
             fiber: null
         });
-        const sortedFoodList = Object.fromEntries(
-            Object.entries(foodList).sort(([keyA, foodA], [keyB, foodB]) =>
-                (direction === 'asc' ? 1 : -1) *
-                foodA["Fat g"] - foodB["Fat g"]
-            )
+        setSortComparator(() => ([, foodA], [, foodB]) =>
+            direction === 'asc'
+                ? foodA["Fat g"] - foodB["Fat g"]
+                : foodB["Fat g"] - foodA["Fat g"]
         );
-        if (onFilteredFoodChange) {
-            onFilteredFoodChange(sortedFoodList);
-        }
     };
+
+
     const handleFiberSort = () => {
-        const direction = sortDirection.fiber === 'asc' ? 'desc' : 'asc';
+        const direction = sortDirection.fiber === "asc" ? -1 : 1;
+
         setSortDirection({
             product: null,
             subgroup: null,
@@ -145,48 +158,28 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
             protein: null,
             carbs: null,
             fat: null,
-            fiber: direction
+            fiber: direction === 1 ? "asc" : "desc",
         });
-        const sortedFoodList = Object.fromEntries(
-            Object.entries(foodList).sort(([keyA, foodA], [keyB, foodB]) =>
-                (direction === 'asc' ? 1 : -1) *
-                foodA["Fiber g"] - foodB["Fiber g"]
-            )
+
+        setSortComparator(() => ([, foodA], [, foodB]) =>
+            direction * (foodA["Fiber g"] - foodB["Fiber g"])
         );
-        if (onFilteredFoodChange) {
-            onFilteredFoodChange(sortedFoodList);
-        }
     };
-    const handleSubgroupSort = () => {
-        const direction = sortDirection.subgroup === 'asc' ? 'desc' : 'asc';
-        const sortedFoodList = Object.fromEntries(
-            Object.entries(foodList).sort(([keyA, foodA], [keyB, foodB]) =>
-                (direction === 'asc' ? 1 : -1) *
-                t(`foodDB.subgroup.${foodA["Subgroup"]}`).localeCompare(t(`foodDB.subgroup.${foodB["Subgroup"]}`))
-            )
-        );
-        setSortDirection({
-            product: null,
-            subgroup: direction,
-            calories: null,
-            protein: null,
-            carbs: null,
-            fat: null,
-            fiber: null
-        });
-        if (onFilteredFoodChange) {
-            onFilteredFoodChange(sortedFoodList);
-        }
-    };
-    console.log('foodData', foodData);
 
 
     return (
         <div>
+
+
             <table className="table table-striped table-hover table-sm table-bordered">
                 <thead >
                     <tr >
-                        <th onClick={handleProductSort}>
+                        <th>
+                            <div className="d-flex flex-row justify-content-between align-bottom">
+                                {t("foodTable.nrcrt")}
+                            </div>
+                        </th>
+                        <th className="cursor-pointer"  onClick={() => handleProductSort()}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodTable.product")}
                                 <a className="icon-link" title={t("foodTable.sort")} >
@@ -194,16 +187,18 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                                 </a>
                             </div>
                         </th>
-                        <th>{t("foodDB.category.title")}</th>
-                        <th onClick={handleSubgroupSort}>
-                            <div className=" d-flex flex-row justify-content-between align-bottom">
-                                {t("foodDB.subgroup.title")}
-                                <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
-                                    <SortIcon sortDirection={sortDirection.subgroup} />
-                                </a>
+                        <th>
+                            <div>
+                                {t("foodDB.category.title")}
                             </div>
                         </th>
-                        <th onClick={handleCaloriesSort}>
+                        <th >
+                            <div className=" d-flex flex-row justify-content-between align-bottom">
+                                {t("foodDB.subgroup.title")}
+                            </div>
+
+                        </th>
+                        <th className="cursor-pointer" onClick={handleCaloriesSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Calories 100g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -211,7 +206,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                                 </a>
                             </div>
                         </th>
-                        <th onClick={handleProteinSort}>
+                        <th className="cursor-pointer" onClick={handleProteinSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Protein g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -219,7 +214,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                                 </a>
                             </div>
                         </th>
-                        <th onClick={handleCarbsSort}>
+                        <th className="cursor-pointer" onClick={handleCarbsSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Carbs g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -227,7 +222,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                                 </a>
                             </div>
                         </th>
-                        <th onClick={handleFatSort}>
+                        <th className="cursor-pointer" onClick={handleFatSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Fat g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -235,7 +230,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                                 </a>
                             </div>
                         </th>
-                        <th onClick={handleFiberSort}>
+                        <th className="cursor-pointer"onClick={handleFiberSort}>
                             <div className=" d-flex flex-row justify-content-between align-bottom">
                                 {t("foodDB.Fiber g.title")}
                                 <a className="icon-link" style={{ paddingLeft: '10px' }} title={t("foodTable.sort")} >
@@ -247,15 +242,12 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                     </tr>
                 </thead>
                 <tbody>
-                    {Object.entries(foodList).map(([foodName, foodInfo]) => {
+                    {displayList.slice(page * itemsPerPage, page * itemsPerPage + itemsPerPage).map(([foodName, foodInfo], index) => {
                         const isFavourite = favoriteList.includes(foodName);
 
-                        if (showFavourites && !isFavourite) {
-                            return null;
-                        }
-
                         return (
-                            <tr key={foodName}>
+                            <tr key={foodName} index={foodName}>
+                                <td>{page * itemsPerPage + index + 1}</td>
                                 <td>
                                     <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
                                         <button
@@ -263,6 +255,11 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                                             className="btn btn-link p-0"
                                             style={{ color: isFavourite ? '#f4b400' : '#6c757d', lineHeight: 1 }}
                                             onClick={() => {
+
+                                                if (!selectedUser) {
+                                                    setShowNoUserToast(true);
+                                                    return;
+                                                }
                                                 const updatedFavorites = isFavourite
                                                     ? favoriteList.filter((fav) => fav !== foodName)
                                                     : [...favoriteList, foodName];
@@ -272,9 +269,11 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                                                 const updatedUser = { ...selectedUser, favorites: updatedFavorites };
                                                 updateUserInLocalStorage(updatedUser);
                                                 setUserData(selectedUser.id);
+                                                onFavoritesChange(updatedFavorites);
+
                                             }}
-                                            aria-label={isFavourite ? "Remove favorite" : "Add favorite"}
-                                            title={isFavourite ? "Remove favorite" : "Add favorite"}
+                                            aria-label={isFavourite ? t("foodTable.removeFromFavourites") : t("foodTable.addToFavourites")}
+                                            title={isFavourite ? t("foodTable.removeFromFavourites") : t("foodTable.addToFavourites")}
                                         >
                                             <svg
                                                 viewBox="0 0 24 24"
@@ -289,7 +288,6 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                                         {t(`foodDB.product.${foodName}`)}
                                     </div>
                                 </td>
-                                {/* <td>{foodInfo["Name"]}</td> */}
                                 <td>{foodInfo["Category"]}</td>
                                 <td>{t(`foodDB.subgroup.${foodInfo["Subgroup"]}`)}</td>
                                 <td>{foodInfo["Calories 100g"]}</td>
@@ -300,11 +298,104 @@ export default function FoodTable({ foodList, onFilteredFoodChange, showFavourit
                             </tr>
                         );
                     })}
-
                 </tbody>
-            </table>
-            <button onClick={handleUserSelection} className="btn btn-secondary col-md-4 mt-3">{t("report.userSelectionButton")}</button>
-        </div>
 
+            </table>
+            <div className="d-flex flex-wrap align-items-center align-content-center justify-content-between">
+                <div className="d-flex flex-row justify-content-end align-items-center mb-2 gap-3">
+                    <div className="d-flex align-items-center">
+                        <label htmlFor="items-per-page">{t("foodTable.itemsPerPage")}: </label>
+                        <select
+                            id="items-per-page"
+                            className="form-select form-select-sm d-inline-block w-auto ms-2"
+                            value={itemsPerPage}
+                            onChange={(event) => {
+                                setItemsPerPage(Number(event.target.value));
+                                setPage(0);
+                            }}
+                        >
+                            {[{ label: "5", value: 5 }, { label: "10", value: 10 }, { label: "15", value: 15 }, { label: "20", value: 20 }, { label: t("foodTable.all"), value: displayList.length }].map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <p style={{ marginBottom: '0px', paddingLeft: '2rem' }}>{t("foodTable.itemsFromTo", { start: page * itemsPerPage + 1, end: Math.min((page + 1) * itemsPerPage, displayList.length), total: displayList.length })}</p>
+                </div>
+                <div style={{ paddingRight: '2rem' }}>
+                    <button
+                        type="button"
+                        className="btn btn-link p-0"
+                        style={{ paddingBottom: "10px !important", color: page == 0 ? "grey" : "black" }}
+                        onClick={() => setPage(0)} disabled={page === 0 || displayList.length === 0}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-chevron-double-left" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M8.354 1.646a.5.5 0 0 1 0 .708L2.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                            <path fillRule="evenodd" d="M12.354 1.646a.5.5 0 0 1 0 .708L6.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        className="btn btn-link p-0"
+                        style={{ margin: '0.5rem', color: (page === 0 || displayList.length === 0) ? "grey" : "black" }}
+                        onClick={() => setPage(page - 1)} disabled={page === 0 || displayList.length === 0}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-chevron-left" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                        </svg>
+                    </button>
+                    <span style={{ paddingRight: "10px" }}>{t("foodTable.page")}  </span>
+                    <span style={{ paddingTop: "20px" }}>
+                        <select
+                            id="page-number"
+                            value={page + 1}
+                            onChange={(event) => {
+                                setPage(Number(event.target.value) - 1);
+                            }}
+                        >
+                            {pages.map((pageNumber) => (
+                                <option key={pageNumber} value={pageNumber}>{pageNumber}</option>
+                            ))}
+                        </select>
+                    </span>
+                    <span style={{ paddingLeft: "10px" }}> {t("foodTable.of")} {pages.length}</span>
+
+                    <button
+                        type="button"
+                        className="btn btn-link p-0"
+                        style={{ margin: '0.5rem', color: (page + 1) * itemsPerPage >= displayList.length || displayList.length === 0 ? "grey" : "black" }}
+                        onClick={() => setPage(page + 1)} disabled={(page + 1) * itemsPerPage >= displayList.length || displayList.length === 0}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-chevron-right" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        className="btn btn-link p-0"
+                        style={{ color: (page + 1) * itemsPerPage >= displayList.length || displayList.length === 0 ? "grey" : "black" }}
+                        onClick={() => setPage(Math.ceil(displayList.length / itemsPerPage) - 1)} disabled={(page + 1) * itemsPerPage >= displayList.length || displayList.length === 0}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-chevron-double-right" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M3.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L9.293 8 3.646 2.354a.5.5 0 0 1 0-.708" />
+                            <path fillRule="evenodd" d="M7.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L13.293 8 7.646 2.354a.5.5 0 0 1 0-.708" />
+                        </svg>
+                    </button>
+                </div>
+            </div >
+
+            <button onClick={handleUserSelection} className="btn btn-secondary col-md-4 mt-3">{t("report.userSelectionButton")}</button>
+            {showNoUserToast && (
+                <div className="toast show position-fixed top-0 end-0 m-3" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div className="toast-header bg-secondary text-white">
+                        <strong className="me-auto">{t("foodTable.title")}</strong>
+                        <button type="button" className="btn-close btn-close-white" onClick={() => setShowNoUserToast(false)} aria-label="Close"></button>
+                    </div>
+                    <div className="toast-body">
+                        {t("foodTable.noUserSelected")}
+                    </div>
+                </div >
+            )}
+        </div >
     );
 }

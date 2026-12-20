@@ -35,7 +35,8 @@
         "clearButton": "Șterge căutarea",
         "selectUserIcon": "Selectează utilizator",
         "deleteUserIcon": "Șterge utilizator",
-        "updateUserIcon": "Modifică utilizator"
+        "updateUserIcon": "Modifică utilizator",
+        "noUserSelected": "Niciun utilizator selectat."
     },
     "comments": {
         "title": "Comentarii pentru",
@@ -239,7 +240,8 @@
             "oil": "Ulei",
             "flour": "Făinoase",
             "condiment": "Condimente",
-            "sugar": "Zahăr"
+            "sugar": "Zahăr",
+            "all": "Toate"
         },
         "Calories 100g": {
             "title": "Calorii per 100g"
@@ -499,6 +501,20 @@
         "favourites": "Favorite",
         "showFavourites": "Afișează favoritele",
         "hideFavourites": "Afișează toate alimentele",
-        "sort": "Sortează"
+        "sort": "Sortează",
+        "previousPage": "<",
+        "nextPage": ">",
+        "firstPage": "<<",
+        "lastPage": ">>",
+        "page": "Pagina",
+        "of": "din",
+        "addToFavourites": "Adaugă la favorite",
+        "removeFromFavourites": "Elimină din favorite",
+        "itemsPerPage": "Articole pe pagină",
+        "itemsFromTo": "Articole de la {{start}} la {{end}} din {{total}}",
+        "all": "Toate",
+        "nrcrt": "Nr. crt.",
+        "noUserSelected": "Niciun utilizator selectat. Vă rugăm să selectați un utilizator pentru a adăuga alimente la favorite."
+
     }
 }

@@ -35,7 +35,8 @@
         "clearButton": "Clear Search",
         "selectUserIcon": "Select user",
         "deleteUserIcon": "Delete user",
-        "updateUserIcon": "Modify user"
+        "updateUserIcon": "Modify user",
+        "noUserSelected": "No user selected."
     },
     "comments": {
         "title": "Comments for",
@@ -239,7 +240,8 @@
             "oil": "Oil",
             "flour": "Flour",
             "condiment": "Condiments",
-            "sugar": "Sugar"
+            "sugar": "Sugar",
+            "all": "All"
         },
         "Calories 100g": {
             "title": "Calories per 100g"
@@ -499,6 +501,19 @@
         "favourites": "Favourites",
         "showFavourites": "Show Favourites",
         "hideFavourites": "Show All Foods",
-        "sort": "Sort by"
+        "sort": "Sort by",
+        "previousPage": "Previous Page",
+        "nextPage": "Next Page",
+        "firstPage": "First Page",
+        "lastPage": "Last Page",
+        "page": "Page",
+        "of": "of",
+        "addToFavourites": "Add to Favourites",
+        "removeFromFavourites": "Remove from Favourites",
+        "itemsPerPage": "Items per page",
+        "itemsFromTo": "Items from {{start}} to {{end}} of {{total}}",
+        "all": "All",
+        "nrcrt": "No.",
+        "noUserSelected": "No user selected. Please select a user to add foods to favourites."
     }
 }
