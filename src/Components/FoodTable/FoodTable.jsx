@@ -43,7 +43,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
     useEffect(() => {
         if (!showNoUserToast) return;
 
-        const timer = setTimeout(() => {setShowNoUserToast(false)}, 6000);
+        const timer = setTimeout(() => { setShowNoUserToast(false) }, 6000);
         return () => clearTimeout(timer);
     }, [showNoUserToast]);
 
@@ -167,28 +167,7 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
 
     return (
         <div>
-            <div className="d-flex flex-row justify-content-end align-items-center mb-2 gap-3">
 
-
-                <div className="d-flex align-items-center">
-                    <label htmlFor="items-per-page">{t("foodTable.itemsPerPage")}: </label>
-                    <select
-                        id="items-per-page"
-                        className="form-select form-select-sm d-inline-block w-auto ms-2"
-                        value={itemsPerPage}
-                        onChange={(event) => {
-                            setItemsPerPage(Number(event.target.value));
-                            setPage(0);
-                        }}
-                    >
-                        {[{ label: "5", value: 5 }, { label: "10", value: 10 }, { label: "15", value: 15 }, { label: "20", value: 20 }, { label: t("foodTable.all"), value: displayList.length }].map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            </div>
 
             <table className="table table-striped table-hover table-sm table-bordered">
                 <thead >
@@ -321,6 +300,27 @@ export default function FoodTable({ foodList, onFilteredFoodChange, onFavoritesC
 
             </table>
             <div className="d-flex flex-wrap align-items-center align-content-center justify-content-between">
+                <div className="d-flex flex-row justify-content-end align-items-center mb-2 gap-3">
+                    <div className="d-flex align-items-center">
+                        <label htmlFor="items-per-page">{t("foodTable.itemsPerPage")}: </label>
+                        <select
+                            id="items-per-page"
+                            className="form-select form-select-sm d-inline-block w-auto ms-2"
+                            value={itemsPerPage}
+                            onChange={(event) => {
+                                setItemsPerPage(Number(event.target.value));
+                                setPage(0);
+                            }}
+                        >
+                            {[{ label: "5", value: 5 }, { label: "10", value: 10 }, { label: "15", value: 15 }, { label: "20", value: 20 }, { label: t("foodTable.all"), value: displayList.length }].map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
                 <div>
                     <p style={{ marginBottom: '0px', paddingLeft: '2rem' }}>{t("foodTable.itemsFromTo", { start: page * itemsPerPage + 1, end: Math.min((page + 1) * itemsPerPage, displayList.length), total: displayList.length })}</p>
                 </div>
