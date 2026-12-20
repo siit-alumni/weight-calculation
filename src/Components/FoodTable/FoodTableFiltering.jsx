@@ -94,31 +94,27 @@ export default function FoodTableFiltering({ foodList, onFilteredFoodChange }) {
                 </div>
             </div>
             <div className="d-flex ms-4 gap-2">
-
-                <div className="d-flex flex-row gap-3">
-                    <div className="btn-group dropdown">
-                        <button className="btn fw-bold dropdown-toggle" type="button" id="dropdownMenu2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            {t("foodDB.subgroup.title")}
-                        </button>
-                        <div className="dropdown-menu" aria-labelledby="dropdownMenu2">
-                            {subgroupOptions.map((subgroup) => (
-                                <button
+                <label className="fw-bold ">
+                    {t("foodDB.subgroup.title")}
+                    
+                    <select defaultValue="all"
+                        onChange={(e) => {
+                            const selectedValue = e.target.value;
+                            setSelectedSubGroup(selectedValue);
+                            handleSubGroupChange(selectedValue);
+                        }}>
+                         {subgroupOptions.map((subgroup) => (
+                                <option
                                     key={subgroup}
-                                    type="button"
-                                    className={`dropdown-item${selectedSubGroup === subgroup ? " active" : ""}`}
-                                    onClick={() => {
-                                        setSelectedSubGroup(subgroup);
-                                        subGroupFilterRef.current.open = false;
-                                        handleSubGroupChange(subgroup);
-                                    }}
-                                >
-                                    {subgroup === "all" ? t("foodTable.all") : t(`foodDB.subgroup.${subgroup}`)}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                                    value={subgroup}
+                                    className={`dropdown-item${selectedSubGroup === subgroup ? " active" : ""}`}>
 
-                </div>
+                                    {subgroup === "all" ? t("foodTable.all") : t(`foodDB.subgroup.${subgroup}`)}
+                                </option>
+                            ))}
+                    </select>
+                </label>
+
             </div>
         </div>
     );
